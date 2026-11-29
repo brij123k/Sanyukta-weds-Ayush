@@ -15,8 +15,8 @@ const CONFIG = {
   sangeetSong: "",
   // Background music for the whole invite. Starts when the guest taps the book.
   // Put the MP3 at this path; if the file is missing, music simply stays off.
-  // (Real-MP3 copy of the Shopify "audio.mp3", which is really WebM and won't play on iPhones.)
-  backgroundMusic: "assets/music/style-guide.mp3?v=2",
+  // "Ishq Wala Love" instrumental (from Shopify), with the silence at both ends trimmed so the loop is seamless.
+  backgroundMusic: "assets/music/ishq-wala-love.mp3?v=1",
 };
 
 /* ---------- Background music ---------- */
