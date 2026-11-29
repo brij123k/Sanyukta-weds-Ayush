@@ -53,39 +53,35 @@
 
   <button class="music-btn" type="button" aria-label="Play music"><span aria-hidden="true">♫</span></button>
   <!-- Must be a real MP3: iPhones can't play WebM/Opus (the old Shopify "audio.mp3" was actually WebM). -->
-  <audio id="music" src="assets/music/style-guide.mp3?v=2" loop preload="auto" playsinline></audio>
+  <script src="loop-music.js?v=1"></script>
 
   <script>
-    /* Music for the style guide. Browsers only allow sound after the guest touches the page,
-       so we try to start right away and, if that's blocked, start on the first tap anywhere. */
+    /* Music for the style guide (gapless loop, see loop-music.js). Browsers only allow sound after
+       the guest touches the page, so we try to start right away and, if that's blocked, start on the first tap anywhere. */
     (function () {
-      const audio = document.getElementById("music");
+      const audio = createLoopMusic("assets/music/style-guide.mp3?v=2", 0.6);
       const btn = document.querySelector(".music-btn");
       let wanted = true; // false once the guest pauses it with the button
-      audio.volume = 0.6;
 
+      // Only events phones accept as a "user gesture" for sound (pointerdown/touchstart don't count on iPhone).
+      const unlockEvents = ["touchend", "click", "keydown"];
       const show = () => {
         const on = !audio.paused;
         btn.classList.toggle("playing", on);
         btn.setAttribute("aria-label", on ? "Pause music" : "Play music");
+        if (on) unlockEvents.forEach((t) => document.removeEventListener(t, unlock));
       };
-      audio.addEventListener("play", show);
-      audio.addEventListener("pause", show);
-      audio.addEventListener("error", () => { btn.hidden = true; });
+      audio.onchange(show);
+      audio.onerror(() => { btn.hidden = true; });
 
       const tryPlay = () => { if (wanted && audio.paused) audio.play().catch(() => {}); };
 
       tryPlay();
-      // Only events phones accept as a "user gesture" for sound (pointerdown/touchstart don't count on iPhone).
-      const unlockEvents = ["touchend", "click", "keydown"];
       const unlock = (e) => {
         if (e.target.closest && e.target.closest(".music-btn")) return; // the button handles itself
         tryPlay();
       };
       unlockEvents.forEach((t) => document.addEventListener(t, unlock, { passive: true }));
-      audio.addEventListener("playing", () =>
-        unlockEvents.forEach((t) => document.removeEventListener(t, unlock))
-      , { once: true });
 
       btn.addEventListener("click", () => {
         wanted = audio.paused;

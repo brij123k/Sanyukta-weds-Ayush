@@ -21,12 +21,9 @@ const CONFIG = {
 
 /* ---------- Background music ---------- */
 const music = (() => {
-  if (!CONFIG.backgroundMusic) return { ready: false, start() {} };
-  const audio = new Audio(CONFIG.backgroundMusic);
-  audio.loop = true;
-  audio.preload = "auto";
-  audio.volume = 0.6;
-  const state = { ready: false, wanted: false };
+  if (!CONFIG.backgroundMusic) return { start() {}, switchTo() { return 0; } };
+  const audio = createLoopMusic(CONFIG.backgroundMusic, 0.6); // gapless loop (see loop-music.js)
+  const state = { wanted: false };
 
   const btn = document.createElement("button");
   btn.className = "music-btn";
@@ -39,10 +36,8 @@ const music = (() => {
     btn.setAttribute("aria-label", on ? "Pause music" : "Play music");
   };
 
-  audio.addEventListener("canplay", () => { state.ready = true; }, { once: true });
-  audio.addEventListener("error", () => { state.ready = false; btn.hidden = true; }); // no file → no music
-  audio.addEventListener("play", show);
-  audio.addEventListener("pause", show);
+  audio.onerror(() => { btn.hidden = true; }); // no file → no music
+  audio.onchange(show);
 
   btn.addEventListener("click", () => {
     state.wanted = audio.paused;
@@ -55,7 +50,6 @@ const music = (() => {
   });
 
   return {
-    get ready() { return state.ready; },
     // must be called from a tap (browsers block sound without one)
     start() {
       state.wanted = true;
@@ -66,11 +60,7 @@ const music = (() => {
     // Returns where the old song was, so it can be resumed later.
     switchTo(src, at = 0) {
       const was = audio.currentTime;
-      const url = new URL(src, location.href).href;
-      if (audio.src !== url) {
-        audio.src = url;
-        if (at) audio.addEventListener("loadedmetadata", () => { audio.currentTime = at; }, { once: true });
-      }
+      audio.setSrc(src, at);
       if (state.wanted || !btn.hidden) {
         state.wanted = true;
         audio.play().then(() => { btn.hidden = false; }).catch(() => {});
