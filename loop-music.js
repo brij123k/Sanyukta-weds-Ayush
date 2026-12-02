@@ -6,7 +6,7 @@
    silent padding trimmed off – so the loop never stops.
    Falls back to <audio loop> on very old browsers.
    ========================================================= */
-function createLoopMusic(src, volume = 0.6) {
+function createLoopMusic(src, volume = 0.6, startAt = 0) {
   const listeners = [];
   const emit = () => listeners.forEach((f) => f());
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -16,6 +16,9 @@ function createLoopMusic(src, volume = 0.6) {
     audio.loop = true;
     audio.preload = "auto";
     audio.volume = volume;
+    const skipIntro = () => { if (audio.currentTime < startAt) audio.currentTime = startAt; };
+    audio.addEventListener("loadedmetadata", skipIntro);
+    audio.addEventListener("seeked", skipIntro);
     const api = {
       onchange: (f) => { audio.addEventListener("play", f); audio.addEventListener("pause", f); },
       onerror: (f) => audio.addEventListener("error", f),
@@ -64,6 +67,7 @@ function createLoopMusic(src, volume = 0.6) {
       last = Math.max(last, j);
     }
     if (last <= first) { first = 0; last = n - 1; }
+    first = Math.max(first, Math.min(Math.round(startAt * buffer.sampleRate), last - 1));
     return { buffer, start: first / buffer.sampleRate, end: (last + 1) / buffer.sampleRate };
   }
 

@@ -22,7 +22,7 @@ const CONFIG = {
 /* ---------- Background music ---------- */
 const music = (() => {
   if (!CONFIG.backgroundMusic) return { start() {}, switchTo() { return 0; } };
-  const audio = createLoopMusic(CONFIG.backgroundMusic, 0.6); // gapless loop (see loop-music.js)
+  const audio = createLoopMusic(CONFIG.backgroundMusic, 0.6, 0.9); // gapless loop from 0.9s (see loop-music.js)
   const state = { wanted: false };
 
   const btn = document.createElement("button");
