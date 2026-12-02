@@ -59,7 +59,7 @@
     /* Music for the style guide (gapless loop, see loop-music.js). Browsers only allow sound after
        the guest touches the page, so we try to start right away and, if that's blocked, start on the first tap anywhere. */
     (function () {
-      const audio = createLoopMusic("assets/music/piyu-bole.mp3?v=1", 0.6, 0.9);
+      const audio = createLoopMusic("assets/music/piyu-bole.mp3?v=1", 0.6, 9);
       const btn = document.querySelector(".music-btn");
       let wanted = true; // false once the guest pauses it with the button
 
