@@ -9,13 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&display=swap" rel="stylesheet" />
   <!-- bump ?v= after every change so browsers load the new files instead of a cached copy -->
-  <link rel="stylesheet" href="style.css?v=28" />
+  <link rel="stylesheet" href="style.css?v=29" />
 </head>
 <body class="intro-on">
 
-  <!-- Intro video: plays, holds on its "tap to open" frame, and opens the invite when tapped -->
+  <!-- Intro video: plays, holds on its "tap to open" frame, and opens the invite when tapped.
+       #t=0.9 → video + its audio start from 0.9 second -->
   <div id="intro" aria-label="Intro video">
-    <video id="introVideo" src="book.mp4#t=0.05" muted playsinline preload="auto"></video>
+    <video id="introVideo" src="book.mp4#t=0.9" muted playsinline preload="auto"></video>
   </div>
 
   <div id="loader">
@@ -153,7 +154,22 @@
 
   </main>
 
-  <script src="loop-music.js?v=1"></script>
-  <script src="script.js?v=32"></script>
+  <!-- Audio/video 0.9 second se start: loop-music.js se PEHLE load hona zaroori hai.
+       Har audio/video ka PEHLA play 0.9s se shuru hoga (loop ke baad wala restart normal rahega). -->
+  <script>
+    (function () {
+      var START = 0.9;
+      var origPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        if (!this.__startFixed) {
+          this.__startFixed = true;
+          try { if (this.currentTime < START) this.currentTime = START; } catch (e) {}
+        }
+        return origPlay.apply(this, arguments);
+      };
+    })();
+  </script>
+  <script src="loop-music.js?v=2"></script>
+  <script src="script.js?v=33"></script>
 </body>
 </html>
